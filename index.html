@@ -1,0 +1,145 @@
+<html lang="fr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Runner BitcoinZ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="wrap">
+  <canvas id="gc" width="375" height="554"></canvas>
+
+  <div id="ui">
+
+    <!-- HUD jeu -->
+    <div class="hud hidden" id="hud"></div>
+    <div class="hud2 hidden" id="hud2"></div>
+    <div id="msg"></div>
+
+    <!-- MENU -->
+    <div class="layer" id="s-menu">
+      <div class="gtitle">RUNNER</div>
+      <div class="gsub">₿ BITCOINZ EDITION</div>
+      <div class="gbal" id="m-bal">₿ 0.00 BTCZ</div>
+      <button class="btn" onclick="gotoFreePlay()">▶ MODE LIBRE</button>
+      <button class="btn" onclick="gotoCampagne()">🗺 CAMPAGNE</button>
+      <button class="btn2" onclick="gotoShop()">BOUTIQUE</button>
+      <button class="btn2" onclick="gotoQuests()">QUÊTES</button>
+      <button class="btn2" onclick="gotoTutorial()">TUTORIEL</button>
+    </div>
+
+    <!-- BOUTIQUE -->
+    <div class="layer hidden" id="s-shop">
+      <div class="sec-title">BOUTIQUE</div>
+      <div class="gbal" id="sh-bal">₿ 0.00 BTCZ</div>
+      <div class="shop-grid" id="car-grid"></div>
+      <div class="pow-label">— POUVOIRS —</div>
+      <div class="prow">
+        <div class="pcrd" onclick="buyPow('immunity')">
+          <div class="pcrd-icon">🛡</div>
+          <div class="pcrd-name">IMMUNITÉ</div>
+          <div class="pcrd-price">50 BTCZ</div>
+          <div class="pcrd-stock" id="pi-count"></div>
+        </div>
+        <div class="pcrd" onclick="buyPow('magnet')">
+          <div class="pcrd-icon">🧲</div>
+          <div class="pcrd-name">AIMANT</div>
+          <div class="pcrd-price">60 BTCZ</div>
+          <div class="pcrd-stock" id="pm-count"></div>
+        </div>
+        <div class="pcrd" onclick="buyPow('boost')">
+          <div class="pcrd-icon">⚡</div>
+          <div class="pcrd-name">BOOST</div>
+          <div class="pcrd-price">70 BTCZ</div>
+          <div class="pcrd-stock" id="pb-count"></div>
+        </div>
+      </div>
+      <div id="sh-msg" class="shop-msg"></div>
+      <button class="btn2" onclick="gotoMenu()">← RETOUR</button>
+    </div>
+
+    <!-- QUÊTES -->
+    <div class="layer hidden" id="s-quests">
+      <div class="sec-title">QUÊTES</div>
+      <div id="q-list"></div>
+      <button class="btn2" style="margin-top:14px" onclick="gotoMenu()">← RETOUR</button>
+    </div>
+
+    <!-- TUTORIEL -->
+    <div class="layer hidden" id="s-tuto">
+      <div class="sec-title">TUTORIEL</div>
+      <div class="tuto-text">
+        ← → &nbsp; Déplacer la voiture<br>
+        ESPACE / 🔄 Drift (×multiplicateur)<br>
+        [1] Immunité &nbsp; [2] Aimant &nbsp; [3] Boost<br>
+        Collecte les ₿ et évite les voitures !
+      </div>
+      <button class="btn" onclick="startGame('herbe',null)">JOUER LE TUTORIEL</button>
+      <button class="btn2" onclick="gotoMenu()">← RETOUR</button>
+    </div>
+
+    <!-- CAMPAGNE -->
+    <div class="layer hidden" id="s-camp">
+      <canvas id="cc" width="375" height="484"></canvas>
+      <div class="camp-ui">
+        <div class="camp-row">
+          <div>
+            <div class="camp-label">CHECKPOINT</div>
+            <div class="camp-val" id="cp-info">— / 29</div>
+          </div>
+          <div style="text-align:center">
+            <div class="camp-label">MONDE</div>
+            <div class="camp-val cyan" id="cp-monde">—</div>
+          </div>
+          <div style="text-align:right;display:flex;gap:6px;align-items:center">
+            <button class="btn" style="font-size:11px;padding:8px 14px" id="btn-play-cp" onclick="playCampagne()">JOUER</button>
+            <button class="btn2" style="font-size:10px;padding:6px 12px" onclick="gotoMenu()">MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER -->
+    <div class="layer hidden" id="s-gameover">
+      <div class="gtitle red">GAME OVER</div>
+      <div class="go-score" id="go-score">Score: 0</div>
+      <div class="go-sub" id="go-sub"></div>
+      <div class="gbal" id="go-bal">₿ 0.00 BTCZ</div>
+      <button class="btn" onclick="retryGame()">▶ REJOUER</button>
+      <button class="btn2" onclick="gotoMenu()">MENU</button>
+    </div>
+
+    <!-- VICTOIRE -->
+    <div class="layer hidden" id="s-victory">
+      <div class="gtitle green">CHECKPOINT !</div>
+      <div class="vic-earn" id="vic-earn"></div>
+      <div class="gbal" id="vic-bal"></div>
+      <button class="btn" onclick="nextCheckpoint()">SUIVANT ▶</button>
+      <button class="btn2" onclick="gotoCampagne()">CARTE</button>
+    </div>
+
+    <!-- CONTRÔLES MOBILES (visible uniquement en jeu) -->
+    <div class="mobile-controls hidden" id="mobile-controls">
+      <div class="ctrl-left">
+        <button class="ctrl-btn" id="btn-left">◀</button>
+      </div>
+      <div class="ctrl-center">
+        <button class="ctrl-btn drift-btn" id="btn-drift">DRIFT</button>
+        <div class="ctrl-powers">
+          <button class="ctrl-pow" onclick="usePower('immunity')">🛡</button>
+          <button class="ctrl-pow" onclick="usePower('magnet')">🧲</button>
+          <button class="ctrl-pow" onclick="usePower('boost')">⚡</button>
+        </div>
+      </div>
+      <div class="ctrl-right">
+        <button class="ctrl-btn" id="btn-right">▶</button>
+      </div>
+    </div>
+
+  </div><!-- /ui -->
+</div><!-- /wrap -->
+
+<script src="game.js"></script>
+
+
+</body></html>
